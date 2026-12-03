@@ -26,7 +26,7 @@ namespace DiscussionBoard.Services
         /// Retrieves all forums that have not been marked as deleted.
         /// </summary>
         /// <returns>
-        /// A task containing a list of non-deleted forums.
+        /// A task containing a list of non-deleted forums
         /// Returns an empty list if no forums are found.
         /// </returns>
         public async Task<List<Forum>> GetAllAsync()
@@ -34,6 +34,20 @@ namespace DiscussionBoard.Services
             return await _context.Forums
                 .Where(f => f.IsDeleted == false)
                 .ToListAsync();
+        }
+
+        public Task AddAsync(Forum forum)
+        {
+            try
+            {
+                _context.DiscussionThreads.Add(forum);
+                await _context.SaveChangesAsync();
+
+            }
+            catch (DbUpdateException ex)
+            {
+                throw;
+            }
         }
     }
 }
