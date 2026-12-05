@@ -9,7 +9,17 @@
 
 <p>@Model.Forum.Description</p>
 
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-page="/Discussions/Create"
+       asp-route-forumId="@Model.Forum.Id"
+       class="btn btn-primary mb-3">
+        Create Discussion
+    </a>
+}
+
 @foreach (var thread in Model.Threads)
 {
-    <partial name="/Pages/Forums/_ThreadCard.cshtml" model="thread" />
+    <partial name="/Pages/Forums/_ThreadCard.cshtml"
+             model="thread" />
 }
