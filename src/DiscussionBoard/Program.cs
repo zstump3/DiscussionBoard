@@ -6,6 +6,8 @@ using DiscussionBoard.Models;
 using DiscussionBoard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Serilog;
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Serilog.Formatting.Compact;
 
 namespace DiscussionBoard
@@ -28,7 +30,7 @@ namespace DiscussionBoard
             var builder = WebApplication.CreateBuilder(args);
 
             // Get the location of the Logs folder for SeriLog
-            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs",  "discussionboard-.json");
+            string logPath = Path.Combine(builder.Environment.ContentRootPath, "Logs", "discussionboard-.json");
 
             builder.Configuration["Serilog:WriteTo:1:Args:configure:0:Args:path"] = logPath;
 
@@ -47,7 +49,8 @@ namespace DiscussionBoard
             // );
 
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-                                   throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+                                   throw new InvalidOperationException(
+                                       "Connection string 'DefaultConnection' not found.");
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlite(connectionString));
@@ -63,7 +66,7 @@ namespace DiscussionBoard
             {
                 options.Conventions.AuthorizeFolder("/Forums");
                 options.Conventions.AuthorizeFolder("/Discussions");
-                    options.Conventions.AuthorizePage("/MyProfile");
+                options.Conventions.AuthorizePage("/MyProfile");
             });
 
             builder.Services.AddSingleton<ILogReader, JsonLogReader>();
@@ -86,8 +89,21 @@ namespace DiscussionBoard
                     });
             });
 
+            string knownProxy =
+                builder.Configuration.GetValue<string>("KnownProxy")
+                ?? "172.30.50.10";
 
-            var app = builder.Build();
+            builder.Services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders =
+                    ForwardedHeaders.XForwardedFor |
+                    ForwardedHeaders.XForwardedProto;
+
+            options.KnownProxies.Add(IPAddress.Parse(knownProxy));
+            options.ForwardLimit = 1;
+            });
+
+        var app = builder.Build();
             if (!app.Environment.IsDevelopment())
             {
                 using (var scope = app.Services.CreateScope())
@@ -205,10 +221,12 @@ namespace DiscussionBoard
                 app.UseExceptionHandler("/Error");
                 // The default HSTS value is 30 days.
                 // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
+                //app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
+
+            app.UseForwardedHeaders();
 
             // app.Use(async (context, next) =>
             // {
