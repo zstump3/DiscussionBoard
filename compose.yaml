@@ -7,6 +7,12 @@
     environment:
       AdminAccount__Email: ${AdminAccount__Email}
       AdminAccount__Password: ${AdminAccount__Password}
+    volumes:
+      - discussionboard-data:/app/Data
+      - discussionboard-logs:/app/Logs
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
     networks:
       - discussionboard-net
 
@@ -22,8 +28,26 @@
       discussionboard-net:
         ipv4_address: 172.30.50.10
 
+  volume-init:
+    image: alpine:3.22
+    user: "0:0"
+    volumes:
+      - discussionboard-data:/data
+      - discussionboard-logs:/logs
+    command:
+      - sh
+      - -c
+      - |
+        chown -R 1654:1654 /data /logs &&
+        chmod 750 /data /logs
+    restart: "no"
+
 networks:
   discussionboard-net:
     ipam:
       config:
         - subnet: 172.30.50.0/24
+
+volumes:
+  discussionboard-data:
+  discussionboard-logs:
