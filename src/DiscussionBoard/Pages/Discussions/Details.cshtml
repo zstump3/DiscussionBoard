@@ -6,7 +6,7 @@
 
 @{
     ViewData["Title"] = Model.Discussion.Title;
-    ViewData["PostVotes"] = Model.Discussion.Title;
+    ViewData["PostVotes"] = Model.PostVotes;
 
     var displayName = string.IsNullOrWhiteSpace(Model.Discussion.ApplicationUser?.DisplayName)
         ? "Unconfigured User"
