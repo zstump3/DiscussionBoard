@@ -1,31 +1,289 @@
-html {
-  font-size: 14px;
+/* Theme colors */
+:root {
+    --background: #242424;
+    --surface: #181818;
+    --accent: #F4C44E;
+    --accent-hover: #FFDA78;
+    --border: #B99A49;
+    --text: #EDE5CF;
+    --muted: #B8AD96;
+    --info: #1F2C3A;
 }
 
-@media (min-width: 768px) {
-  html {
+/* Bootstrap overrides */
+html[data-bs-theme="dark"] {
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--text);
+    --bs-secondary-color: var(--muted);
+    --bs-tertiary-bg: var(--surface);
+    --bs-border-color: var(--border);
+    --bs-heading-color: var(--accent);
+    --bs-link-color-rgb: 244, 196, 78;
+    --bs-link-hover-color-rgb: 255, 218, 120;
+}
+
+/* Global layout */
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Consolas, "Courier New", monospace;
+    line-height: 1.6;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h1, h2, h3, h4, h5, h6 {
+    color: var(--accent);
+    font-weight: 600;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+a {
+    color: var(--accent);
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+/* Header */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+}
+
+.app-brand {
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Sidebar layout */
+.app-shell {
+    display: flex;
+    flex: 1;
+}
+
+.app-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    flex-direction: column;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.25rem 1rem;
+}
+
+.sidebar-heading {
+    color: var(--accent);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+}
+
+.sidebar-link,
+.sidebar-account .nav-link {
+    display: block;
+    color: var(--text) !important;
+    text-decoration: none;
+    padding: 0.65rem 0.75rem;
+    border-left: 2px solid transparent;
+    border-radius: 3px;
+}
+
+.sidebar-link:hover,
+.sidebar-account .nav-link:hover,
+.sidebar-link.active,
+.sidebar-link[aria-current="page"] {
+    background: var(--background);
+    color: var(--accent) !important;
+    border-left-color: var(--accent);
+}
+
+.sidebar-divider {
+    border-top: 1px solid var(--border);
+    margin: 1rem 0;
+}
+
+/* Account navigation */
+.sidebar-account {
+    margin-top: auto;
+    overflow-wrap: anywhere;
+}
+
+.sidebar-account .navbar-nav {
+    flex-direction: column;
+}
+
+.sidebar-account button {
+    width: 100%;
+    text-align: left;
+}
+
+/* Main content */
+.app-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    overflow-wrap: anywhere;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 4px;
+}
+
+.btn-primary {
+    --bs-btn-color: #181818;
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #181818;
+    --bs-btn-hover-bg: var(--accent-hover);
+    --bs-btn-hover-border-color: var(--accent-hover);
+    --bs-btn-active-color: #181818;
+    --bs-btn-active-bg: #D9AA38;
+    --bs-btn-active-border-color: #D9AA38;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-color: #181818;
+    --bs-btn-hover-bg: var(--accent);
+    --bs-btn-hover-border-color: var(--accent);
+    --bs-btn-active-color: #181818;
+    --bs-btn-active-bg: var(--accent);
+    --bs-btn-active-border-color: var(--accent);
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+/* Cards and discussion lists */
+.card,
+.list-group-item {
+    background: var(--background);
+    color: var(--text);
+    border-color: var(--border);
+    border-radius: 4px;
+}
+
+.card-header,
+.card-footer {
+    background: var(--surface);
+}
+
+/* Account settings and messages */
+.nav-pills .nav-link.active {
+    background: var(--accent);
+    color: var(--surface);
+}
+
+.alert-info {
+    background: var(--info);
+    color: var(--text);
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.text-danger {
+    color: #FF8585 !important;
+}
+
+/* Footer */
+.app-footer {
+    background: var(--surface);
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding: 1rem 2rem;
+    font-size: 0.85rem;
+}
+
+/* Accessibility */
+:focus-visible {
+    outline: 2px solid var(--accent-hover) !important;
+    outline-offset: 3px;
+}
+
+/* Mobile layout */
+@media (max-width: 767.98px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .app-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .app-main,
+    .app-header,
+    .app-footer {
+        padding: 1rem;
+    }
+
+    .sidebar-account {
+        margin-top: 1rem;
+    }
+}
+
+/* Voting buttons */
+.vote-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 60px;
+    min-height: 36px;
+}
+
+.vote-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+}
+
+.vote-up {
+    mask: url("../icons/hand-thumbs-up.svg") center / contain no-repeat;
+}
+
+.vote-down {
+    mask: url("../icons/hand-thumbs-down.svg") center / contain no-repeat;
 }

@@ -77,6 +77,7 @@ namespace DiscussionBoard
             builder.Services.AddScoped<IUserProfileService, UserProfileService>();
             builder.Services.AddScoped<IApplicationAuthorizationService, ApplicationAuthorizationService>();
             builder.Services.AddScoped<IAuthorizationHandler, IsOwnerOrAdminHandler>();
+            builder.Services.AddScoped<VoteService>();
 
             builder.Services.AddAuthorization(options =>
             {

@@ -30,6 +30,16 @@ namespace DiscussionBoard.Data
         public DbSet<Post> Posts { get; set; }
 
         /// <summary>
+        /// Gets or sets the collection of votes on discussion threads
+        /// </summary>
+        public DbSet<DiscussionVote> DiscussionVotes { get; set; }
+
+        /// <summary>
+        /// Gets or sets the collection of votes on posts
+        /// </summary>
+        public DbSet<PostVote> PostVotes { get; set; }
+
+        /// <summary>
         /// Configures the relationships between the application's
         /// database entities using the Entity Framework Core Fluent API.
         /// </summary>
@@ -74,6 +84,48 @@ namespace DiscussionBoard.Data
                 .HasMany(a => a.Posts)
                 .WithOne(p => p.ApplicationUser)
                 .HasForeignKey(p => p.ApplicationUserId);
+
+            //Prevent users from voting more than once on a discussion
+            builder.Entity<DiscussionVote>()
+                .HasKey(v => new { v.DiscussionThreadId, v.ApplicationUserId });
+
+            builder.Entity<DiscussionVote>()
+                .HasOne(v => v.DiscussionThread)
+                .WithMany()
+                .HasForeignKey(v => v.DiscussionThreadId);
+
+            builder.Entity<DiscussionVote>()
+                .HasOne(v => v.ApplicationUser)
+                .WithMany()
+                .HasForeignKey(v => v.ApplicationUserId);
+
+            // Restrict discussion votes to valid values.
+            builder.Entity<DiscussionVote>()
+                .ToTable("DiscussionVotes", table =>
+                    table.HasCheckConstraint(
+                        "CK_DiscussionVote_Value",
+                        "Value IN (1, -1, -2)"));
+
+            // Prevent users from voting more than once on a post.
+            builder.Entity<PostVote>()
+                .HasKey(v => new { v.PostId, v.ApplicationUserId });
+
+            builder.Entity<PostVote>()
+                .HasOne(v => v.Post)
+                .WithMany()
+                .HasForeignKey(v => v.PostId);
+
+            builder.Entity<PostVote>()
+                .HasOne(v => v.ApplicationUser)
+                .WithMany()
+                .HasForeignKey(v => v.ApplicationUserId);
+
+            // Restrict post votes to valid values.
+            builder.Entity<PostVote>()
+                .ToTable("PostVotes", table =>
+                    table.HasCheckConstraint(
+                        "CK_PostVote_Value",
+                        "Value IN (1, -1, -2)"));
         }
     }
 }

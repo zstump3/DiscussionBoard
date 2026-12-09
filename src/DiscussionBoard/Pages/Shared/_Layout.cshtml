@@ -1,83 +1,108 @@
-﻿@using DiscussionBoard.Authorization
+﻿
+@using DiscussionBoard.Authorization
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>@ViewData["Title"] - DiscussionBoard</title>
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/DiscussionBoard.styles.css" asp-append-version="true"/>
 </head>
+
 <body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container">
-            <a class="navbar-brand" asp-area="" asp-page="/Index">DiscussionBoard</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Forums/Index">Forums</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                    </li>
-                    @if (User.IsInRole(ApplicationRoles.Admin))
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle text-dark"
-                               href="#"
-                               id="adminDropdown"
-                               role="button"
-                               data-bs-toggle="dropdown"
-                               aria-expanded="false">
-                                Admin
-                            </a>
 
-                            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
-                                <li>
-                                    <a class="dropdown-item" asp-page="/Admin/Users">
-                                        Manage Users
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" asp-page="/Logs">
-                                        Logs
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    }
-                </ul>
+    <header class="app-header">
+
+        <a class="app-brand" asp-area="" asp-page="/Index">
+            DiscussionBoard
+        </a>
+
+        <button class="btn btn-outline-primary d-md-none"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#appSidebar"
+                aria-controls="appSidebar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            Menu
+        </button>
+
+    </header>
+
+    <div class="app-shell">
+
+        <aside id="appSidebar" class="app-sidebar collapse d-md-flex">
+
+            <nav aria-label="Main navigation">
+
+                <div class="sidebar-heading">Workspace</div>
+
+                <a class="sidebar-link" asp-area="" asp-page="/Index">
+                    Home
+                </a>
+
+                <a class="sidebar-link" asp-area="" asp-page="/Forums/Index">
+                    Forums
+                </a>
+
+                <a class="sidebar-link" asp-area="" asp-page="/Privacy">
+                    Privacy
+                </a>
+
+                @if (User.IsInRole(ApplicationRoles.Admin))
+                {
+                    <div class="sidebar-divider"></div>
+
+                    <div class="sidebar-heading">Administration</div>
+
+                    <a class="sidebar-link" asp-area="" asp-page="/Admin/Users">
+                        Manage Users
+                    </a>
+
+                    <a class="sidebar-link" asp-area="" asp-page="/Logs">
+                        Logs
+                    </a>
+                }
+
+            </nav>
+
+            <div class="sidebar-account">
+
+                <div class="sidebar-divider"></div>
+
+                <div class="sidebar-heading">Account</div>
+
                 <partial name="_LoginPartial"/>
+
             </div>
+
+        </aside>
+
+        <div class="app-content">
+
+            <main class="app-main" role="main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                &copy; @DateTime.Now.Year - DiscussionBoard -
+                <a asp-area="" asp-page="/Privacy">Privacy</a>
+            </footer>
+
         </div>
-    </nav>
-</header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; @DateTime.Now.Year - DiscussionBoard - <a asp-area="" asp-page="/Privacy">Privacy</a>
     </div>
-</footer>
 
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
-@await RenderSectionAsync("Scripts", required: false)
+    @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

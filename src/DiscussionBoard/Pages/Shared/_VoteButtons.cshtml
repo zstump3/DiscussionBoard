@@ -1,0 +1,63 @@
+@model DiscussionBoard.Pages.Shared.VoteButtonsModel
+
+@{
+    var handler = Model.PostId.HasValue
+        ? "VotePost"
+        : "VoteDiscussion";
+
+    var reactions = new[]
+    {
+        (Value: 1, Label: "Upvote", Count: Model.Votes.Upvotes),
+        (Value: -2, Label: "Strong disapproval", Count: Model.Votes.StrongDisapprovals),
+        (Value: -1, Label: "Downvote", Count: Model.Votes.Downvotes)
+    };
+}
+
+<form method="post"
+      asp-page="/Discussions/Details"
+      asp-page-handler="@handler"
+      asp-route-threadId="@Model.ThreadId"
+      asp-antiforgery="true"
+      class="d-flex flex-wrap gap-2 my-2"
+      aria-label="Voting">
+
+    @if (Model.PostId.HasValue)
+    {
+        <input type="hidden" name="postId" value="@Model.PostId" />
+    }
+
+    @foreach (var reaction in reactions)
+    {
+        var selected = Model.Votes.CurrentVote == reaction.Value;
+
+        <button type="submit"
+                name="voteValue"
+                value="@reaction.Value"
+                class="btn btn-sm vote-button @(selected ? "btn-primary" : "btn-outline-primary")"
+                aria-label="@($"{reaction.Label}, {reaction.Count} votes")"
+                aria-pressed="@(selected ? "true" : "false")"
+                title="@reaction.Label">
+
+            @if (reaction.Value == 1)
+            {
+                <span class="vote-icon vote-up" aria-hidden="true"></span>
+            }
+            else if (reaction.Value == -1)
+            {
+                <span class="vote-icon vote-down" aria-hidden="true"></span>
+            }
+            else
+            {
+                <span aria-hidden="true">🖕</span>
+            }
+
+            <span>@reaction.Count</span>
+
+            @if (selected)
+            {
+                <span aria-hidden="true">✓</span>
+            }
+
+        </button>
+    }
+</form>

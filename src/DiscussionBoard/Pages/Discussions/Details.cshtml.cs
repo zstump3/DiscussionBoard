@@ -19,6 +19,7 @@ namespace DiscussionBoard.Pages.Discussions
         private readonly DiscussionThreadService _threadService;
         private readonly ILogger<DetailsModel> _logger;
         private readonly PostService _postService;
+        private readonly VoteService _voteService;
 
         /// <summary>
         /// Initializes a new instance of the DetailsModel class.
@@ -32,11 +33,16 @@ namespace DiscussionBoard.Pages.Discussions
         /// <param name="postService">
         /// The service used to retrieve and create posts.
         /// </param>
-        public DetailsModel(DiscussionThreadService threadService, ILogger<DetailsModel> logger, PostService postService)
+        /// <param name="voteService">
+        ///Used to manage Votes
+        /// </param>
+        public DetailsModel(DiscussionThreadService threadService, ILogger<DetailsModel> logger, PostService postService,
+            VoteService voteService)
         {
             _threadService = threadService;
             _logger = logger;
             _postService = postService;
+            _voteService = voteService;
         }
 
         /// <summary>
@@ -48,6 +54,16 @@ namespace DiscussionBoard.Pages.Discussions
         /// Gets or sets the input data submitted when created a reply
         /// </summary>
         public List<PostTreeBuilder.Node> Posts { get; set; } = [];
+
+        /// <summary>
+        /// Holds the votes for the current discussion
+        /// </summary>
+        public VoteSummary? DiscussionVotes { get; set; }
+
+        /// <summary>
+        /// Holds the votes fir each post in the dictonary
+        /// </summary>
+        public Dictionary<int, VoteSummary> PostVotes { get; set; } = new();
 
         /// <summary>
         /// Gets or sets the input data submitted when creating a reply.
@@ -92,6 +108,7 @@ namespace DiscussionBoard.Pages.Discussions
             var posts = await _postService.GetForThreadAsync(threadId);
 
             Posts = PostTreeBuilder.Build(posts);
+            await LoadVotesAsync(threadId, posts);
 
             return Page();
         }
@@ -130,6 +147,7 @@ namespace DiscussionBoard.Pages.Discussions
                 _logger.LogWarning("Reply validation failed for {ThreadId}.", threadId);
 
                 Posts = PostTreeBuilder.Build(posts);
+                await LoadVotesAsync(threadId, posts);
 
                 return Page();
             }
@@ -149,6 +167,95 @@ namespace DiscussionBoard.Pages.Discussions
             await _postService.AddAsync(post);
 
             return RedirectToPage("/Discussions/Details", new { threadId });
+        }
+
+        /// <summary>
+        /// Handles the named Reply form without changing the existing reply logic
+        /// </summary>
+        /// <param name="threadId">The ID of the discussion</param>
+        /// <returns>The result of submitting the reply</returns>
+        public Task<IActionResult> OnPostReplyAsync(int threadId)
+        {
+            return OnPostAsync(threadId);
+        }
+
+        /// <summary>
+        /// Handles the voting on a discussion
+        /// </summary>
+        /// <param name="threadId">The ID of the discussion</param>
+        /// <param name="voteValue">The vote selected by the user</param>
+        /// <returns>A redirect if succesful or an error if invalid</returns>
+        public async Task<IActionResult> OnPostVoteDiscussionAsync(
+            [FromRoute] int threadId, [FromForm] int? voteValue)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Forbid();
+
+            if (threadId <=0 || voteValue is not (1 or -1 or -2))
+                return BadRequest();
+
+            var success = await _voteService.VoteDiscussionAsync(
+                threadId, userId, voteValue.Value);
+
+            if (!success)
+                return BadRequest();
+
+            return RedirectToPage("/Discussions/Details", new { threadId });
+        }
+
+        /// <summary>
+        /// Handles voting on a post or reply
+        /// </summary>
+        /// <param name="threadId">The ID if the discussion</param>
+        /// <param name="postId">The ID of the post being voted on</param>
+        /// <param name="voteValue">The vote selected by the user</param>
+        /// <returns>A redirect if successful or an error if invalid</returns>
+        public async Task<IActionResult> OnPostVotePostAsync(
+            [FromRoute] int threadId, [FromForm] int? postId, [FromForm] int? voteValue)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Forbid();
+
+            if(threadId <= 0 || postId is null or <= 0 || voteValue is not (1 or -1 or -2))
+                return BadRequest();
+
+            var post = await _postService.GetAsync(postId.Value);
+
+            if (post == null || post.DiscussionThreadId != threadId)
+                return NotFound();
+
+            var success = await _voteService.VotePostAsync(
+                postId.Value, userId, voteValue.Value);
+
+            if (!success)
+                return BadRequest();
+
+            return RedirectToPage("/Discussions/Details", new { threadId });
+        }
+
+        private async Task LoadVotesAsync(int threadId, List<Post> posts)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            DiscussionVotes = await _voteService
+                .GetDiscussionVotesAsync(threadId, userId);
+
+            PostVotes.Clear();
+
+            foreach (var post in posts)
+            {
+                var votes = await _voteService
+                    .GetPostVotesAsync(post.Id, userId);
+
+                if (votes != null)
+                {
+                    PostVotes[post.Id] = votes;
+                }
+            }
         }
     }
 }
